@@ -4,7 +4,21 @@ import type { ReactNode } from "react";
 import { achievements, education, experience, profile, projects, skills, type Links } from "@/content/portfolio";
 import { isReady, visibleLinks } from "@/content/visible";
 
-export const metadata: Metadata = { title: `${profile.name} | ${profile.title}` };
+export const metadata: Metadata = {
+  title: `${profile.name} | ${profile.title}`,
+  description: `Projects, experience and contact details for ${profile.name}, a computer science student at UCF. Focus: ${profile.focus.toLowerCase()}.`,
+  alternates: { canonical: "/classic" },
+};
+
+/** Tells search engines who the page is about. */
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  jobTitle: "Computer Science Student",
+  affiliation: { "@type": "CollegeOrUniversity", name: education[0].school },
+  sameAs: [profile.links.github, profile.links.linkedin],
+};
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -36,6 +50,10 @@ function LinkRow({ links }: { links?: Links }) {
 export default function Classic() {
   return (
     <div className="min-h-dvh bg-wall text-outline">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }}
+      />
       <main className="mx-auto max-w-3xl px-6 py-12 leading-relaxed">
         <Link href="/" className="font-semibold underline underline-offset-4">Play the adventure version</Link>
         <h1 className="mt-8 font-pixel text-4xl">{profile.name}</h1>

@@ -9,7 +9,13 @@ const pressStart = Press_Start_2P({ weight: "400", subsets: ["latin"], variable:
 const vt323 = VT323({ weight: "400", subsets: ["latin"], variable: "--font-vt323" });
 const pixelify = Pixelify_Sans({ subsets: ["latin"], variable: "--font-pixelify" });
 
+// Vercel sets this while building; link previews need a full address.
+const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
 export const metadata: Metadata = {
+  metadataBase: new URL(host ? `https://${host}` : "http://localhost:3210"),
+  openGraph: { type: "website", siteName: "Raul's Adventure" },
+  twitter: { card: "summary_large_image" },
   title: `Raul's Adventure | ${profile.name}`,
   description: `${profile.name}, ${profile.title}. ${profile.focus}.`,
 };

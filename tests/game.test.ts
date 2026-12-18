@@ -1,11 +1,11 @@
 import { describe, expect, test } from "vitest";
 import { achievements, education, experience, projects } from "../content/portfolio.ts";
 import { cameraStart, pickScale } from "../game/engine.ts";
-import { Input } from "../game/input.ts";
+import { Input, padDirection } from "../game/input.ts";
 import { FRAMES, PLAYER_COLORS } from "../game/player-sprite.ts";
 import { DELTAS, Player, STEP_TICKS, TURN_TICKS, type Direction } from "../game/player.ts";
 import { bedroom, isSolid, roomSize, sectionAt } from "../game/room.ts";
-import { SECTIONS, turnSlide } from "../game/sections.ts";
+import { SECTION_IDS, SECTIONS, turnSlide } from "../game/sections.ts";
 import { ART, CASE_SLOTS, PALETTE, trophyCase } from "../game/tiles.ts";
 
 const unknownColors = (grid: string[], palette: Record<string, string>) =>
@@ -97,6 +97,20 @@ test("input: the newest button handler gets the press", () => {
   close();
   input.pressButton("a");
   expect(heard).toEqual(["dialog", "game"]);
+});
+
+test("touch pad: the stronger axis wins and the middle does nothing", () => {
+  expect([padDirection(40, 10), padDirection(-40, 10), padDirection(5, -50), padDirection(5, 50)]).toEqual([
+    "right",
+    "left",
+    "up",
+    "down",
+  ]);
+  expect(padDirection(4, 4)).toBeNull();
+});
+
+test("the menu lists every section once", () => {
+  expect([...SECTION_IDS].sort()).toEqual(Object.keys(SECTIONS).sort());
 });
 
 test("camera centres small rooms and stops at the edges of big ones", () => {

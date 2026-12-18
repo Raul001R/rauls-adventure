@@ -83,11 +83,17 @@ export const SECTIONS: Record<SectionId, Section> = {
   },
 };
 
+/** Menu order: what a recruiter looks for first. */
+export const SECTION_IDS: SectionId[] = ["projects", "experience", "education", "achievements", "about", "contact"];
+
 /** The slide `step` places away, looping around at both ends. */
 export const turnSlide = (index: number, step: number, count: number) => (index + step + count) % count;
 
-export const WAKE_UP = [
+export const wakeUp = (touch: boolean) => [
   "RAUL woke up.",
   "Today's the day to show the world what he can build.",
-  "Walk with the arrow keys or WASD. When you're next to something, press Z or Enter to look at it.",
+  touch
+    ? "Walk with the pad. When you're next to something, press A to look at it."
+    : "Walk with the arrow keys or WASD. When you're next to something, press Z or Enter to look at it.",
+  touch ? "In a hurry? The Menu button opens everything." : "In a hurry? Press M for a menu of everything.",
 ];

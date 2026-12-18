@@ -14,7 +14,14 @@ const DIRECTIONS: Record<string, Direction> = {
 };
 const BUTTONS: Record<string, Button> = { z: "a", enter: "a", " ": "a", x: "b", escape: "b" };
 
-/** Turns keys (and later touch controls) into a held direction plus A/B presses. */
+/** Which way a thumb is pushing, measured from the middle of the pad. */
+export function padDirection(dx: number, dy: number): Direction | null {
+  if (Math.hypot(dx, dy) < 10) return null;
+  if (Math.abs(dx) > Math.abs(dy)) return dx < 0 ? "left" : "right";
+  return dy < 0 ? "up" : "down";
+}
+
+/** Turns keys and touch controls into a held direction plus A/B presses. */
 export class Input {
   private held: Direction[] = [];
   private tapped: Direction | null = null;

@@ -60,7 +60,8 @@ Load the game component with `dynamic(() => import(...), { ssr: false })`.
   GameScreen.tsx        -> canvas plus whatever is on top of it
   DialogBox.tsx         -> typewriter text, A to advance
   SectionPanel.tsx      -> slides with arrows on each side
-  DPad.tsx              -> mobile controls (phase 4)
+  MenuPanel.tsx         -> opens any section without walking
+  TouchControls.tsx     -> D-pad and A/B for touch screens
   SkipButton.tsx
 /content
   portfolio.ts          -> ALL portfolio text. Single source of truth
@@ -98,7 +99,9 @@ The bed, rug, plant and windows are decoration. When the player faces an object,
 | Close / back | X, Escape | B button |
 | Open menu | M | Menu button (top right) |
 
-The menu lists every section and opens any of them without walking.
+The menu lists every section and opens any of them without walking. Closing a section opened this way goes back to the menu.
+
+Touch controls appear on touch screens: under the game when upright, on each side when sideways.
 
 ### 5.3 Movement rules
 
