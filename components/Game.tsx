@@ -1,19 +1,16 @@
 "use client";
 
-import { useState } from "react";
-import { SkipButton } from "./SkipButton";
+import dynamic from "next/dynamic";
+import { useCallback, useState } from "react";
 import { TitleScreen } from "./TitleScreen";
+
+const GameScreen = dynamic(() => import("./GameScreen"), {
+  ssr: false,
+  loading: () => <div className="fixed inset-0 bg-black" />,
+});
 
 export function Game() {
   const [started, setStarted] = useState(false);
-
-  if (!started) return <TitleScreen onStart={() => setStarted(true)} />;
-
-  // Phase 2 replaces this with the bedroom.
-  return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-8 bg-night p-6 text-center text-ui">
-      <p role="status" className="font-pixel text-2xl">The bedroom is still being built.</p>
-      <SkipButton />
-    </main>
-  );
+  const start = useCallback(() => setStarted(true), []);
+  return started ? <GameScreen /> : <TitleScreen onStart={start} />;
 }

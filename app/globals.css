@@ -37,6 +37,11 @@
 .idle-bob { animation: idle-bob 2.4s steps(2, jump-none) infinite; }
 .blink { animation: blink 1.2s steps(1) infinite; }
 
+.fade-in { animation: fade-in 0.7s steps(8) forwards; }
+@keyframes fade-in {
+  to { opacity: 0; }
+}
+
 /* Title art. --px is the size of one art pixel, always a whole number. */
 .title-screen {
   --px: 2px;
@@ -81,4 +86,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .idle-bob, .blink, .clouds, .sparkle { animation: none; }
+  .fade-in { animation: none; opacity: 0; }
 }
