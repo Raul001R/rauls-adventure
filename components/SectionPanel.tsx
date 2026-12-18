@@ -88,7 +88,7 @@ export function SectionPanel({ section, input, onClose }: Props) {
         <section
           onTouchStart={onTouchStart}
           onTouchEnd={onTouchEnd}
-          className="col-span-3 flex h-[28rem] max-h-full flex-col overflow-hidden rounded-xl border-4 border-ui-border bg-ui text-outline sm:col-span-1 sm:col-start-2"
+          className="col-span-3 flex h-[40rem] max-h-full flex-col overflow-hidden rounded-xl border-4 border-ui-border bg-ui text-outline sm:col-span-1 sm:col-start-2"
         >
           <header className="flex items-center justify-between gap-4 bg-navy px-5 pt-3 text-white short:pt-2">
             <div className="pb-3 short:pb-1">

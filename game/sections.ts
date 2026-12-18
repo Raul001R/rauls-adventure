@@ -1,4 +1,4 @@
-import { achievements, education, experience, profile, projects } from "../content/portfolio.ts";
+import { achievements, education, experience, profile, projects, skills } from "../content/portfolio.ts";
 import { isReady, visibleLinks } from "../content/visible.ts";
 
 export type SectionId = "projects" | "experience" | "education" | "achievements" | "about" | "contact";
@@ -34,6 +34,7 @@ export const SECTIONS: Record<SectionId, Section> = {
       title: job.role,
       subtitle: joined(job.org, job.dates),
       bullets: job.bullets.filter(isReady),
+      tags: job.tags,
       links: visibleLinks(job.links),
     })),
   },
@@ -47,7 +48,11 @@ export const SECTIONS: Record<SectionId, Section> = {
   },
   achievements: {
     label: "Achievements",
-    slides: achievements.map((achievement) => ({ title: achievement.title, subtitle: joined(achievement.date) })),
+    slides: achievements.map((achievement) => ({
+      title: achievement.title,
+      subtitle: joined(achievement.date),
+      bullets: achievement.details.filter(isReady),
+    })),
   },
   about: {
     label: "About me",
@@ -58,11 +63,23 @@ export const SECTIONS: Record<SectionId, Section> = {
         text: isReady(profile.about) ? profile.about : undefined,
         bullets: [`Focus: ${profile.focus}`, `Location: ${profile.location}`],
       },
+      { title: "Skills", bullets: skills.map(({ group, items }) => `${group}: ${items}`) },
     ],
   },
   contact: {
     label: "Contact",
-    slides: [{ title: "Contact Raul", text: `Based in ${profile.location}.`, links: visibleLinks(profile.links) }],
+    slides: [
+      {
+        title: "Contact Raul",
+        text: `Based in ${profile.location}.`,
+        bullets: [
+          `Email: ${profile.links.email}`,
+          `GitHub: ${profile.links.github.replace("https://", "")}`,
+          `LinkedIn: ${profile.links.linkedin.replace("https://", "")}`,
+        ],
+        links: visibleLinks(profile.links),
+      },
+    ],
   },
 };
 

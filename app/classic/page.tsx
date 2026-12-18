@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { achievements, education, experience, profile, projects, type Links } from "@/content/portfolio";
+import { achievements, education, experience, profile, projects, skills, type Links } from "@/content/portfolio";
 import { isReady, visibleLinks } from "@/content/visible";
 
 export const metadata: Metadata = { title: `${profile.name} | ${profile.title}` };
@@ -50,6 +50,7 @@ export default function Classic() {
               <h3 className="text-lg font-bold">{job.role}</h3>
               <p>{job.org} · {job.dates}</p>
               <Bullets items={job.bullets} />
+              {job.tags && <p className="mt-2 text-sm">{job.tags.join(" · ")}</p>}
               <LinkRow links={job.links} />
             </article>
           ))}
@@ -65,6 +66,11 @@ export default function Classic() {
             </article>
           ))}
         </Section>
+        <Section title="Skills">
+          <ul className="list-disc space-y-1 pl-5">
+            {skills.map(({ group, items }) => <li key={group}><strong>{group}:</strong> {items}</li>)}
+          </ul>
+        </Section>
         <Section title="Education">
           {education.map((item) => (
             <article key={item.school}>
@@ -75,9 +81,13 @@ export default function Classic() {
           ))}
         </Section>
         <Section title="Achievements">
-          <ul className="list-disc space-y-1 pl-5">
-            {achievements.map((item) => <li key={item.title}>{item.title} · {item.date}</li>)}
-          </ul>
+          {achievements.map((item) => (
+            <article key={item.title}>
+              <h3 className="text-lg font-bold">{item.title}</h3>
+              <p>{item.date}</p>
+              <Bullets items={item.details} />
+            </article>
+          ))}
         </Section>
         <Section title="Contact"><LinkRow links={profile.links} /></Section>
       </main>
