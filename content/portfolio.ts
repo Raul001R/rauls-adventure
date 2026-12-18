@@ -60,12 +60,12 @@ export const experience: Experience[] = [
     dates: "Nov 2026 – Present",
     // Raul asked to keep the DOE / Y-12 work light on detail.
     bullets: [
-      "Building a digital twin of a Tello drone in Python and Unity, sponsored by DOE / Y-12",
+      "Building a digital twin of a Tello drone in Python, C# and Unity, sponsored by DOE / Y-12",
       "Using a Kalman filter to keep the twin synced with the real drone when the signal drops",
       "Testing in simulation before trusting results on real hardware",
       "Selected as 1 of 20 interns from 120 applicants",
     ],
-    tags: ["Python", "Unity", "Kalman filters", "Tello"],
+    tags: ["Python", "C#", "Unity", "Kalman filters", "Tello"],
   },
   {
     role: "Engineering Intern",
