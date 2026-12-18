@@ -6,3 +6,6 @@ next-env.d.ts
 .env*
 .vercel
 .DS_Store
+
+# Reference screenshot only, never published
+images.jfif

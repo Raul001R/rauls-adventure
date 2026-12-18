@@ -22,7 +22,7 @@ It replaces the old trainer card at https://rauls-trainer-card.vercel.app.
 
 ## 2. Hard rules
 
-1. **Original art only.** Do not use ripped Nintendo/Game Freak sprites, tilesets, fonts, music, logos, or any real Pokémon characters. The style is "inspired by" the 4th-gen handheld look: 16×16 tiles, warm palette, thick outlines. Use either tiles drawn in code (Section 6) or a CC0 tileset such as Kenney's "Tiny Town" (confirm the license file says CC0 before using it, and credit it in the footer anyway).
+
 2. **Never block content behind gameplay.** A "Skip to classic view" button is visible on every screen.
 3. **No real names of the franchise in UI text.** Use generic words: "Trainer", "Adventure", "Center", "Lab". Raul's own sprite holding a ball is fine.
 4. **Pixel-perfect rendering.** Integer scaling only. `image-rendering: pixelated` on every canvas and sprite `<img>`. No blurry upscales.

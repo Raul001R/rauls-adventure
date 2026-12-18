@@ -16,6 +16,11 @@
   --color-ui: #f8f8f8;
   --color-ui-border: #404858;
   --color-night: #1c2030;
+  --color-sky: #78a8f8;
+  --color-cloud: #f8f8f8;
+  --color-navy: #182878;
+  --color-gold: #f8b820;
+  --color-bronze: #784010;
 }
 
 .pixelated {
@@ -32,15 +37,48 @@
 .idle-bob { animation: idle-bob 2.4s steps(2, jump-none) infinite; }
 .blink { animation: blink 1.2s steps(1) infinite; }
 
-/* Whole multiples of the 111x231 sprite only. */
-.trainer-sprite { width: 111px; height: 231px; }
+/* Title art. --px is the size of one art pixel, always a whole number. */
+.title-screen {
+  --px: 2px;
+  background: url("/title/sky.png") repeat-x left bottom calc(40 * var(--px)) / calc(4 * var(--px)) calc(96 * var(--px)) var(--color-sky);
+  image-rendering: pixelated;
+}
+.clouds {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(20 * var(--px));
+  background-repeat: repeat-x;
+  background-size: calc(160 * var(--px)) 100%;
+  image-rendering: pixelated;
+  /* 160 steps: one art pixel at a time. */
+  animation: drift 80s steps(160) infinite;
+}
+.clouds-far { height: calc(48 * var(--px)); margin-bottom: calc(14 * var(--px)); background-image: url("/title/clouds-far.png"); animation-duration: 160s; }
+.clouds-near { height: calc(40 * var(--px)); background-image: url("/title/clouds-near.png"); }
+.cloud-floor { position: absolute; inset-inline: 0; bottom: 0; height: calc(20 * var(--px)); background: var(--color-cloud); }
+@keyframes drift {
+  to { background-position-x: calc(-160 * var(--px)); }
+}
+
+.title-logo { width: calc(160 * var(--px)); height: calc(76 * var(--px)); max-width: none; }
+.trainer-sprite { width: 111px; height: 231px; max-width: none; }
+.sparkle { position: absolute; width: 18px; height: 18px; animation: twinkle 1.6s steps(1) infinite; }
+@keyframes twinkle {
+  50% { transform: scale(0.5); }
+  75% { opacity: 0; }
+}
+
 @media (min-width: 768px) and (min-height: 560px) {
+  .title-screen { --px: 3px; }
   .trainer-sprite { width: 222px; height: 462px; }
+  .sparkle { width: 27px; height: 27px; }
 }
 @media (min-width: 1280px) and (min-height: 800px) {
+  .title-screen { --px: 4px; }
   .trainer-sprite { width: 333px; height: 693px; }
+  .sparkle { width: 36px; height: 36px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .idle-bob, .blink { animation: none; }
+  .idle-bob, .blink, .clouds, .sparkle { animation: none; }
 }
