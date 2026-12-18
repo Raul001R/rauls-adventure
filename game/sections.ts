@@ -1,0 +1,76 @@
+import { achievements, education, experience, profile, projects } from "../content/portfolio.ts";
+import { isReady, visibleLinks } from "../content/visible.ts";
+
+export type SectionId = "projects" | "experience" | "education" | "achievements" | "about" | "contact";
+
+export type Slide = {
+  title: string;
+  subtitle?: string;
+  text?: string;
+  bullets?: string[];
+  tags?: string[];
+  links?: { label: string; href: string }[];
+};
+
+export type Section = { label: string; slides: Slide[] };
+
+const joined = (...parts: string[]) => parts.filter(isReady).join(" · ");
+
+/** Every part of the portfolio, as slides. Adding an item to portfolio.ts adds a slide here. */
+export const SECTIONS: Record<SectionId, Section> = {
+  projects: {
+    label: "Projects",
+    slides: projects.map((project) => ({
+      title: project.name,
+      subtitle: joined(project.context ?? ""),
+      bullets: project.bullets.filter(isReady),
+      tags: project.tags,
+      links: visibleLinks(project.links),
+    })),
+  },
+  experience: {
+    label: "Experience",
+    slides: experience.map((job) => ({
+      title: job.role,
+      subtitle: joined(job.org, job.dates),
+      bullets: job.bullets.filter(isReady),
+      links: visibleLinks(job.links),
+    })),
+  },
+  education: {
+    label: "Education",
+    slides: education.map((school) => ({
+      title: school.school,
+      subtitle: joined(school.degree, school.dates),
+      bullets: school.notes.filter(isReady),
+    })),
+  },
+  achievements: {
+    label: "Achievements",
+    slides: achievements.map((achievement) => ({ title: achievement.title, subtitle: joined(achievement.date) })),
+  },
+  about: {
+    label: "About me",
+    slides: [
+      {
+        title: profile.name,
+        subtitle: profile.title,
+        text: isReady(profile.about) ? profile.about : undefined,
+        bullets: [`Focus: ${profile.focus}`, `Location: ${profile.location}`],
+      },
+    ],
+  },
+  contact: {
+    label: "Contact",
+    slides: [{ title: "Contact Raul", text: `Based in ${profile.location}.`, links: visibleLinks(profile.links) }],
+  },
+};
+
+/** The slide `step` places away, looping around at both ends. */
+export const turnSlide = (index: number, step: number, count: number) => (index + step + count) % count;
+
+export const WAKE_UP = [
+  "RAUL woke up.",
+  "Today's the day to show the world what he can build.",
+  "Walk with the arrow keys or WASD. When you're next to something, press Z or Enter to look at it.",
+];

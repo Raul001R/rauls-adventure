@@ -1,8 +1,8 @@
 // Every piece of map art is a string grid: one character per pixel, coloured by PALETTE.
 // "." is transparent. Art can be larger than one 16x16 tile.
 
-import { INTERIOR_ART } from "./interior-art.ts";
-import { TOWN_ART } from "./town-art.ts";
+import { achievements } from "../content/portfolio.ts";
+import { Painter } from "./painter.ts";
 
 export const TILE = 16;
 
@@ -26,16 +26,7 @@ export const PALETTE: Record<string, string> = {
   t: "#78c850", // green
   e: "#58a838", // green dark
   h: "#387028", // green shadow
-  P: "#e8d8a0", // path
-  q: "#c8b070", // path dark
-  v: "#68a8f8", // water
-  G: "#788490", // dark grey
-  T: "#48a8a0", // teal
-  O: "#f09040", // orange
-  o: "#b86020", // dark orange
   z: "#c89020", // dark gold
-  S: "#e8b088", // clerk skin
-  R: "#8a4a28", // clerk hair
 };
 
 type Grid = string[];
@@ -58,9 +49,41 @@ const rugCorner = [
   ...rep("mryrrm" + "r".repeat(18), 10),
 ];
 
+/** A standing mirror in a gold frame. */
+const mirrorArt = () =>
+  new Painter(16, 32)
+    .box(1, 27, 4, 5, "d")
+    .box(11, 27, 4, 5, "d")
+    .box(1, 1, 14, 28, "y")
+    .rect(2, 26, 12, 2, "z")
+    .rect(13, 3, 1, 24, "z")
+    .box(3, 3, 10, 23, "c")
+    // Diagonal glints
+    .stamp(["....u", "...uu", "..uu.", ".uu..", "uu...", "u...."], 5, 6)
+    .stamp(["...u", "..u.", ".u..", "u..."], 7, 15)
+    .grid();
+
+const TROPHY = ["yyyyyyyy", "y.yuyy.y", "yyyuyyyy", "..yyyy..", "...yy...", "...yy...", "..zzzz.."];
+export const CASE_SLOTS = 6;
+
+/** A glass cabinet with one trophy per achievement, filled from the top shelf. */
+export const trophyCase = (count: number) => {
+  const art = new Painter(32, 32)
+    .box(0, 0, 32, 31, "d")
+    .rect(1, 1, 30, 1, "l")
+    .box(1, 3, 30, 11, "n")
+    .box(1, 14, 30, 11, "n")
+    .box(2, 26, 13, 4, "f")
+    .box(17, 26, 13, 4, "f")
+    .rect(1, 31, 3, 1, "k")
+    .rect(28, 31, 3, 1, "k");
+  for (let i = 0; i < Math.min(count, CASE_SLOTS); i++) {
+    art.stamp(TROPHY, 3 + (i % 3) * 9, i < 3 ? 6 : 17);
+  }
+  return art.grid();
+};
+
 export const ART = {
-  ...TOWN_ART,
-  ...INTERIOR_ART,
   floor: [...plank(7), ...plank(3), ...plank(11), ...plank(1)],
   wallTop: [LINE, "s".repeat(16), ...rep("w".repeat(16), 14)],
   wallBase: [...rep("w".repeat(16), 11), "s".repeat(16), "l".repeat(16), ...rep("d".repeat(16), 2), LINE],
@@ -188,7 +211,20 @@ export const ART = {
     "kddddddddddddddk",
     LINE,
   ],
-  stairsDown: [LINE, ...rep("klllkfffkdddkxxk", 14), LINE],
+  phone: [
+    ...rep("................", 7),
+    "..kkkkkkkkkkkk..",
+    ".krrrrrrrrrrrrk.",
+    ".krrkkkkkkkkrrk.",
+    ".kkkkrrrrrrkkkk.",
+    "...krruuuurrk...",
+    "..krrruuuurrrk..",
+    "..krrrrrrrrrrk..",
+    "..kkkkkkkkkkkk..",
+    "................",
+  ],
+  mirror: mirrorArt(),
+  trophyCase: trophyCase(achievements.length),
   rug: mirror([...rugCorner, ...[...rugCorner].reverse()]),
 } satisfies Record<string, Grid>;
 

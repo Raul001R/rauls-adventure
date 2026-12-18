@@ -66,7 +66,7 @@ export class Input {
       // Enter and Space belong to a focused link or button.
       const onControl = event.target instanceof Element && event.target.closest("a, button");
       if (onControl && (key === "enter" || key === " ")) return;
-      // Inside an open panel the arrow keys scroll the text.
+      // Inside an open panel the arrow keys scroll the text and switch slides.
       if (direction && event.target instanceof Element && event.target.closest("[role=dialog]")) return;
       event.preventDefault();
       if (event.repeat) return;

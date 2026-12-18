@@ -11,12 +11,6 @@ export const DELTAS: Record<Direction, [number, number]> = {
 export const STEP_TICKS = 9;
 export const TURN_TICKS = 6;
 
-export type World = {
-  canEnter: (x: number, y: number) => boolean;
-  /** Called after each step. Return true to stop the player there. */
-  onArrive?: (x: number, y: number) => boolean;
-};
-
 export class Player {
   moving = false;
   private ticks = 0;
@@ -49,14 +43,13 @@ export class Player {
   }
 
   /** Advances one tick. `direction` is the one being held, if any. */
-  update(direction: Direction | null, world: World) {
+  update(direction: Direction | null, canEnter: (x: number, y: number) => boolean) {
     let arrived = false;
     if (this.moving) {
       if (++this.ticks < STEP_TICKS) return;
       [this.x, this.y] = this.ahead;
       this.moving = false;
       arrived = true;
-      if (world.onArrive?.(this.x, this.y)) return;
     }
     if (!direction) {
       this.turnTicks = 0;
@@ -74,7 +67,7 @@ export class Player {
       this.turnTicks--;
       return;
     }
-    if (world.canEnter(...this.ahead)) {
+    if (canEnter(...this.ahead)) {
       this.moving = true;
       this.ticks = 0;
       this.steps++;

@@ -4,14 +4,14 @@ This is the build spec for Claude Code. Read the whole file before writing code.
 
 ## 1. What this is
 
-A personal portfolio site played like a top-down, handheld-era monster-catching RPG. The visitor presses Start, Raul's sprite wakes up in his bedroom, and the visitor walks him through a small town. Each building holds one section of the portfolio: Projects, Experience, Education, Achievements, Contact.
+A personal portfolio site played like a top-down, handheld-era monster-catching RPG. The visitor presses Start, Raul's sprite wakes up in his bedroom, and the visitor walks him around it. Each object in the room opens one section of the portfolio: Projects, Experience, Education, Achievements, About, Contact.
 
 It replaces the old trainer card at https://rauls-trainer-card.vercel.app.
 
 ### Goals
 
 - Recruiters can reach every piece of info in under 30 seconds, even if they never play.
-- It feels like a real game: grid movement, dialog boxes, door transitions.
+- It feels like a real game: grid movement, dialog boxes, a room to explore.
 - All portfolio text lives in one content file so updating the resume never touches game code.
 - Works on desktop and phone.
 
@@ -48,26 +48,26 @@ Load the game component with `dynamic(() => import(...), { ssr: false })`.
   classic/page.tsx      -> plain HTML portfolio (same content)
   layout.tsx            -> fonts, metadata, OG image
 /game
-  engine.ts             -> game loop, fixed timestep, camera
+  engine.ts             -> game loop, fixed timestep, camera, drawing
   input.ts              -> keyboard + touch D-pad
-  player.ts             -> grid movement, facing, walk animation
-  maps/
-    bedroom.ts
-    town.ts
-    interiors.ts        -> one small map per building
-  tiles.ts              -> tile ids, collision flags, how each tile is drawn
-  warps.ts              -> doors and stairs between maps
-  triggers.ts           -> interactable tiles (signs, PCs, bookshelves)
+  player.ts             -> grid movement, facing
+  player-sprite.ts      -> 4-direction walk frames
+  room.ts               -> the bedroom: layout, collisions, what each object opens
+  sections.ts           -> turns portfolio.ts into slides for each section
+  tiles.ts, painter.ts  -> all room art, drawn in code
 /components
   TitleScreen.tsx
+  GameScreen.tsx        -> canvas plus whatever is on top of it
   DialogBox.tsx         -> typewriter text, A to advance
-  InfoPanel.tsx         -> full section view (project cards etc.)
-  DPad.tsx              -> mobile controls
+  SectionPanel.tsx      -> slides with arrows on each side
+  DPad.tsx              -> mobile controls (phase 4)
   SkipButton.tsx
 /content
   portfolio.ts          -> ALL portfolio text. Single source of truth
+  visible.ts            -> hides unfinished TODO values
 /public
-  sprites/trainer-sprite.png   -> provided, transparent background
+  sprites/              -> original sprite and the small pixel copy
+  title/                -> title screen art (scripts/make-title-art.mjs)
 ```
 
 ## 5. Game design
@@ -75,29 +75,19 @@ Load the game component with `dynamic(() => import(...), { ssr: false })`.
 ### 5.1 Flow
 
 1. **Title screen.** Dark background, game title "Raul's Adventure", Raul's full sprite large on the right with a slow idle bob. Blinking "PRESS START" text. Buttons: Start (Enter / Space / tap) and "Skip to classic view".
-2. **Wake up.** Fade into the bedroom. Player stands next to the bed. Dialog: "RAUL woke up. Today's the day to show the world what he can build." Then control is given to the visitor.
-3. **Bedroom.** Bed, desk with PC, TV, bookshelf, rug, plant, stairs down. Interactables:
-   - PC: "Boot up the PC?" opens a quick summary (name, school, focus: computer vision / ML / robotics software, links).
-   - Bookshelf: short "About me" blurb.
-   - Stairs: warp to the town (skip a downstairs room in v1).
-4. **Town.** One screen-ish map, about 30×24 tiles, camera follows the player. Paths lead to five buildings, each with a sign out front:
+2. **Wake up.** Fade into the bedroom. Player stands next to the bed. A short dialog sets the scene and explains the controls.
+3. **Bedroom.** One room, 12×8 tiles. This is the whole game: there is no town. Walk up to an object, press A, and its section opens as slides.
 
-| Building | Section | Sign text |
-|---|---|---|
-| Lab (big white building) | Projects | "RESEARCH LAB — Projects inside" |
-| Office tower | Experience | "WORK HQ — Experience" |
-| School | Education | "ACADEMY — Education" |
-| Hall with trophy on roof | Achievements | "HALL OF BADGES — Achievements" |
-| Red-roof Center | Contact | "TRAINER CENTER — Contact Raul" |
+| Object | Section |
+|---|---|
+| PC | Projects |
+| Mirror | Experience |
+| Bookshelf | Education |
+| Trophy case (one trophy per achievement, six visible) | Achievements |
+| TV | About me |
+| Phone on the desk | Contact |
 
-5. **Building interiors.** Each is a small room (about 10×8 tiles). Each item in that section is a physical object you walk up to and interact with:
-   - Lab: one table/terminal per project.
-   - Work HQ: one desk per job.
-   - Academy: one chalkboard per school.
-   - Hall of Badges: one pedestal per achievement.
-   - Trainer Center: front-desk NPC (a simple original sprite) who shows contact links.
-   Interacting shows a short dialog line, then opens the InfoPanel for that item.
-6. **Exit.** Door tile at the bottom of each interior warps back to the town in front of that building.
+The bed, rug, plant and windows are decoration. When the player faces an object, a prompt names its section, e.g. "Experience: press Z or Enter".
 
 ### 5.2 Controls
 
@@ -108,7 +98,7 @@ Load the game component with `dynamic(() => import(...), { ssr: false })`.
 | Close / back | X, Escape | B button |
 | Open menu | M | Menu button (top right) |
 
-The menu lists every section so a visitor can fast-travel (warp straight into a building).
+The menu lists every section and opens any of them without walking.
 
 ### 5.3 Movement rules
 
@@ -120,11 +110,9 @@ The menu lists every section so a visitor can fast-travel (warp straight into a 
 
 ### 5.4 Player sprite
 
-Only one front-facing pose exists right now (`public/sprites/trainer-sprite.png`, 1138×1258, transparent).
-
-- **Title screen and InfoPanel header:** use the full sprite scaled down, nearest-neighbor.
-- **Overworld:** draw the sprite scaled to fit roughly 1 tile wide by 1.5–2 tiles tall, anchored at the feet. While walking, add a 1–2 px vertical bob each step. Facing left = flip horizontally. Facing up = same image (acceptable for v1).
-- Keep the drawing code behind a `PlayerSprite` interface so a real 4-direction walk sheet (3 frames × 4 directions, about 16×24 px each) can be dropped in later without touching movement code.
+- **Title screen and panel header:** the full sprite (`public/sprites/trainer-sprite.png`), shown through a small pixel copy made by `scripts/make-sprite.mjs`.
+- **In the room:** a small original sprite with stand and walk frames in 4 directions, and a 1 px bob while walking.
+- Drawing sits behind a `PlayerSprite` interface so the art can change without touching movement code.
 
 ### 5.5 Dialog box
 
@@ -132,11 +120,12 @@ Only one front-facing pose exists right now (`public/sprites/trainer-sprite.png`
 - Typewriter effect, about 40 chars/sec. Pressing A during typing shows the full line. Pressing A after finishes it.
 - Small blinking down-arrow when waiting for input.
 
-### 5.6 InfoPanel
+### 5.6 Section panel
 
-- Overlay that covers most of the screen, styled like a game menu window.
-- Shows the content item: title, role/date, bullet points, tech tags, and link buttons (GitHub, live demo).
-- Closes with B / Escape / close button. Movement is frozen while it's open.
+- Overlay styled like a game menu window. Movement is frozen while it's open.
+- One slide per item: title, role/date, bullet points, tech tags, and link buttons.
+- Arrows on each side switch slides, and a counter shows "2 / 4". Left/right keys and swiping work too. It loops around at both ends. Sections with one slide show no arrows.
+- Closes with B / Escape / close button.
 
 ## 6. Art
 
@@ -155,9 +144,7 @@ UI white    #f8f8f8  UI border  #404858
 
 ### Tiles
 
-If not using a CC0 tileset, define each 16×16 tile as a string grid where each character maps to a palette color, then pre-render every tile once to an offscreen canvas at load. Needed tiles at minimum: grass, tall-grass decoration, path, flowers, tree (2×2), fence, water, house walls/roofs/doors (per building color), sign, wood floor, wall, bed (1×2), desk, PC, TV, bookshelf, rug, plant, stairs, table, pedestal with trophy, chalkboard, counter.
-
-Buildings must look different enough from each other to read at a glance (different roof colors and a roof icon: flask, briefcase, book, trophy, plus sign).
+All art is drawn in code as string grids where each character maps to a palette color, then pre-rendered once to an offscreen canvas. Room art: floor, walls, window, rug, bed, plant, desk, PC, phone, TV, bookshelf, mirror, trophy case.
 
 ## 7. Content (`/content/portfolio.ts`)
 
@@ -268,7 +255,7 @@ export const achievements = [
 - Plain, fast, readable one-page portfolio using the same content file.
 - Same color palette and pixel font for headings only (body text in a normal readable font).
 - Sections: About, Experience, Projects, Education, Achievements, Contact.
-- This is the page search engines and screen readers get. Put real `<h1>`/`<h2>`, meta description and an Open Graph image (screenshot of the town) on it.
+- This is the page search engines and screen readers get. Put real `<h1>`/`<h2>`, meta description and an Open Graph image (screenshot of the bedroom) on it.
 - Link back: "Play the adventure version".
 
 ## 9. Responsive and accessibility
@@ -276,7 +263,7 @@ export const achievements = [
 - Desktop: canvas centered, letterboxed, integer scale.
 - Mobile portrait: canvas on top, D-pad and A/B buttons below it. Prevent page scroll and double-tap zoom while the game has focus.
 - `prefers-reduced-motion`: turn off typewriter and screen fades.
-- Every InfoPanel is real DOM with focusable buttons and an `aria-live` region for dialog text.
+- The section panel is real DOM with focusable buttons and an `aria-live` region for dialog text.
 - Skip button always reachable by Tab.
 
 ## 10. Build phases
@@ -294,29 +281,23 @@ Stop after each phase and show the result.
 - [ ] Grid movement with turn-in-place, walking bob, left flip
 - [ ] Wake-up dialog, PC and bookshelf interactions work
 
-**Phase 3 — Town**
-- [ ] Stairs warp to the town with a fade
-- [ ] Five distinct buildings, signs readable via interact
-- [ ] Camera follows player and clamps to map edges
+**Phase 3 — Sections in the bedroom**
+- [ ] Six objects, each opening its own section
+- [ ] One slide per content item, generated from the content file (adding a project to `portfolio.ts` adds a slide automatically)
+- [ ] Arrows, keys and swipe switch slides; all fields and links work
 
-**Phase 4 — Interiors + InfoPanel**
-- [ ] Each door warps into its interior and back out to the correct spot
-- [ ] One interactable object per content item, generated from the content file (adding a project to `portfolio.ts` adds a table in the Lab automatically)
-- [ ] InfoPanel shows all fields and working links
-
-**Phase 5 — Menu, mobile, classic view**
-- [ ] M menu with fast travel
+**Phase 4 — Menu, mobile, classic view**
+- [ ] M menu that opens any section
 - [ ] Touch D-pad + A/B, works on a phone in portrait
 - [ ] `/classic` page complete with SEO metadata
 
-**Phase 6 — Polish + deploy**
+**Phase 5 — Polish + deploy**
 - [ ] Reduced-motion support
 - [ ] Lighthouse: performance and accessibility both 90+ on `/classic`
-- [ ] Deploy to Vercel; footer credits any CC0 assets used
+- [ ] Deploy to Vercel
 
 ## 11. Later ideas (not v1)
 
-- Real 4-direction walk sheet for the player.
 - Optional chiptune music with a mute toggle (original or CC0 only).
 - Downstairs room with a family NPC.
 - Day/night tint based on the visitor's local time.

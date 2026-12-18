@@ -2,13 +2,11 @@ import { describe, expect, test } from "vitest";
 import { achievements, education, experience, projects } from "../content/portfolio.ts";
 import { cameraStart, pickScale } from "../game/engine.ts";
 import { Input } from "../game/input.ts";
-import { MAPS } from "../game/maps/index.ts";
-import { lab } from "../game/maps/interiors.ts";
-import { interactiveAt, isSolid, mapSize, warpAt, type GameMap } from "../game/maps/types.ts";
 import { FRAMES, PLAYER_COLORS } from "../game/player-sprite.ts";
 import { DELTAS, Player, STEP_TICKS, TURN_TICKS, type Direction } from "../game/player.ts";
-import { ART, PALETTE } from "../game/tiles.ts";
-import { toPages } from "../game/triggers.ts";
+import { bedroom, isSolid, roomSize, sectionAt } from "../game/room.ts";
+import { SECTIONS, turnSlide } from "../game/sections.ts";
+import { ART, CASE_SLOTS, PALETTE, trophyCase } from "../game/tiles.ts";
 
 const unknownColors = (grid: string[], palette: Record<string, string>) =>
   [...new Set(grid.join(""))].filter((char) => char !== "." && !palette[char]);
@@ -35,7 +33,7 @@ describe("art", () => {
 
 describe("player", () => {
   const run = (player: Player, direction: Direction | null, ticks: number, open = true) => {
-    for (let i = 0; i < ticks; i++) player.update(direction, { canEnter: () => open });
+    for (let i = 0; i < ticks; i++) player.update(direction, () => open);
   };
 
   test("a tap in a new direction only turns", () => {
@@ -70,13 +68,6 @@ describe("player", () => {
     expect([player.x, player.y, player.facing]).toEqual([4, 1, "down"]);
   });
 
-  test("a warp stops the player even while the key is held", () => {
-    const player = new Player(0, 0, "right");
-    const world = { canEnter: () => true, onArrive: (x: number) => x === 1 };
-    for (let i = 0; i < 1 + STEP_TICKS; i++) player.update("right", world);
-    expect([player.x, player.moving]).toEqual([1, false]);
-  });
-
   test("a wall blocks movement", () => {
     const player = new Player(1, 1, "up");
     run(player, "up", 60, false);
@@ -108,7 +99,7 @@ test("input: the newest button handler gets the press", () => {
   expect(heard).toEqual(["dialog", "game"]);
 });
 
-test("camera centres small maps and stops at the edges of big ones", () => {
+test("camera centres small rooms and stops at the edges of big ones", () => {
   expect(cameraStart(200, 160, 80)).toBe(-20);
   expect(cameraStart(100, 480, 10)).toBe(0);
   expect(cameraStart(100, 480, 240)).toBe(190);
@@ -122,92 +113,63 @@ test("scale is a whole number, at least 2", () => {
   expect(Number.isInteger(pickScale(1280, 720, 1.5))).toBe(true);
 });
 
-test("about text splits into one page per sentence", () => {
-  expect(toPages("One. Two, 2.5 apples! Three?")).toEqual(["One.", "Two, 2.5 apples!", "Three?"]);
+test("the trophy case shows one trophy per achievement, up to its six slots", () => {
+  const bases = (count: number) => trophyCase(count).join("").match(/zzzz/g)?.length ?? 0;
+  expect([0, 1, 3, 6, 9].map(bases)).toEqual([0, 1, 3, CASE_SLOTS, CASE_SLOTS]);
 });
 
-const neighbours = (x: number, y: number) =>
-  Object.values(DELTAS).map(([dx, dy]): [number, number] => [x + dx, y + dy]);
+describe("bedroom", () => {
+  const { width, height } = roomSize(bedroom);
+  const neighbours = (x: number, y: number) =>
+    Object.values(DELTAS).map(([dx, dy]): [number, number] => [x + dx, y + dy]);
 
-/** Every tile the player can walk to from the spawn. */
-function walkable(map: GameMap) {
-  const found = new Map<string, [number, number]>();
-  const queue: [number, number][] = [[map.spawn.x, map.spawn.y]];
+  /** Every tile the player can walk to from the spawn. */
+  const walkable = new Map<string, [number, number]>();
+  const queue: [number, number][] = [[bedroom.spawn.x, bedroom.spawn.y]];
   while (queue.length > 0) {
     const [x, y] = queue.pop()!;
-    if (isSolid(map, x, y) || found.has(`${x},${y}`)) continue;
-    found.set(`${x},${y}`, [x, y]);
+    if (isSolid(bedroom, x, y) || walkable.has(`${x},${y}`)) continue;
+    walkable.set(`${x},${y}`, [x, y]);
     queue.push(...neighbours(x, y));
   }
-  return found;
-}
-
-/** Interactive objects the player can never stand next to. */
-function unreachable(map: GameMap) {
-  const touched = new Set(
-    [...walkable(map).values()].flatMap(([x, y]) => neighbours(x, y)).map(([x, y]) => interactiveAt(map, x, y)),
-  );
-  return map.objects.filter((object) => object.interaction && !touched.has(object));
-}
-
-describe.each(Object.values(MAPS).map((map) => [map.id, map] as const))("map %s", (_, map) => {
-  const { width, height } = mapSize(map);
 
   test("rows are equal length and use known tiles", () => {
-    expect(map.ground.every((row) => row.length === width)).toBe(true);
-    expect([...map.ground.join("")].every((char) => map.legend[char])).toBe(true);
+    expect(bedroom.ground.every((row) => row.length === width)).toBe(true);
+    expect([...bedroom.ground.join("")].every((char) => bedroom.legend[char])).toBe(true);
   });
 
-  test("the spawn is free and nobody can leave the map", () => {
-    expect(isSolid(map, map.spawn.x, map.spawn.y)).toBe(false);
-    for (const [x, y] of [[-1, 3], [width, 3], [3, -1], [3, height]]) expect(isSolid(map, x, y)).toBe(true);
+  test("the spawn is free and nobody can leave the room", () => {
+    expect(walkable.size).toBeGreaterThan(30);
+    for (const [x, y] of [[-1, 3], [width, 3], [3, -1], [3, height]]) expect(isSolid(bedroom, x, y)).toBe(true);
   });
 
-  test("every warp can be reached and lands on a free tile that is not another warp", () => {
-    expect(map.warps.length).toBeGreaterThan(0);
-    const tiles = walkable(map);
-    for (const { x, y, to } of map.warps) {
-      const target = MAPS[to.map];
-      const spot = to.at ?? target.spawn;
-      expect(tiles.has(`${x},${y}`)).toBe(true);
-      expect(isSolid(target, spot.x, spot.y)).toBe(false);
-      expect(warpAt(target, spot.x, spot.y)).toBeUndefined();
-    }
+  test("every part of the portfolio can be reached by walking", () => {
+    const reached = [...walkable.values()].flatMap(([x, y]) => neighbours(x, y)).map(([x, y]) => sectionAt(bedroom, x, y));
+    expect(new Set(reached.filter(Boolean))).toEqual(new Set(Object.keys(SECTIONS)));
   });
 
-  test("every interactive object can be reached", () => {
-    expect(unreachable(map)).toEqual([]);
+  test("the PC and the phone share a desk but open different sections", () => {
+    expect([sectionAt(bedroom, 3, 2), sectionAt(bedroom, 4, 2)]).toEqual(["projects", "contact"]);
   });
 });
 
-test("each building exits right below the door it was entered by", () => {
-  const entrances = MAPS.town.warps.filter((warp) => warp.to.map !== "bedroom");
-  expect(entrances).toHaveLength(5);
-  for (const { x, y, to } of entrances) {
-    for (const exit of MAPS[to.map].warps) expect(exit.to).toEqual({ map: "town", at: { x, y: y + 1, facing: "down" } });
-  }
-});
+describe("slides", () => {
+  const titles = (id: keyof typeof SECTIONS) => SECTIONS[id].slides.map((slide) => slide.title);
 
-describe("rooms come from the content file", () => {
-  const titles = (map: GameMap) => map.objects.flatMap((object) => object.interaction?.panel?.title ?? []);
-
-  test("one exhibit per item, in order", () => {
-    expect(titles(MAPS.lab)).toEqual(projects.map((item) => item.name));
-    expect(titles(MAPS.office)).toEqual(experience.map((item) => item.role));
-    expect(titles(MAPS.academy)).toEqual(education.map((item) => item.school));
-    expect(titles(MAPS.hall)).toEqual(achievements.map((item) => item.title));
+  test("one slide per item in the content file, in order", () => {
+    expect(titles("projects")).toEqual(projects.map((item) => item.name));
+    expect(titles("experience")).toEqual(experience.map((item) => item.role));
+    expect(titles("education")).toEqual(education.map((item) => item.school));
+    expect(titles("achievements")).toEqual(achievements.map((item) => item.title));
   });
 
-  test.each([0, 1, 2, 3, 4, 5, 7, 12])("a lab with %i projects is fully reachable, with no overlaps", (count) => {
-    const map = lab(Array.from({ length: count }, (_, i) => ({ ...projects[0], name: `Project ${i}` })));
-    const exhibits = map.objects.filter((object) => object.interaction);
-    expect(exhibits).toHaveLength(count);
-    expect(new Set(exhibits.map(({ x, y }) => `${x},${y}`)).size).toBe(count);
-    expect(unreachable(map)).toEqual([]);
-    expect(walkable(map).has(`${map.warps[0].x},${map.warps[0].y}`)).toBe(true);
+  test("the arrows loop around at both ends", () => {
+    expect(turnSlide(0, 1, 4)).toBe(1);
+    expect(turnSlide(3, 1, 4)).toBe(0);
+    expect(turnSlide(0, -1, 4)).toBe(3);
   });
 
-  test("no unfinished text reaches a panel", () => {
-    expect(JSON.stringify(MAPS)).not.toContain("TODO");
+  test("no unfinished text reaches a slide", () => {
+    expect(JSON.stringify(SECTIONS)).not.toContain("TODO");
   });
 });
