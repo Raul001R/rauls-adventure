@@ -21,12 +21,12 @@ describe("art", () => {
     expect(unknownColors(grid, PALETTE)).toEqual([]);
   });
 
-  test("every player frame is 16x24 in known colours", () => {
+  test("every player frame is 20x27 in known colours", () => {
     for (const frames of Object.values(FRAMES)) {
       expect(frames).toHaveLength(3);
       for (const frame of frames) {
-        expect(frame).toHaveLength(24);
-        expect(frame.filter((row) => row.length !== 16)).toEqual([]);
+        expect(frame).toHaveLength(27);
+        expect(frame.filter((row) => row.length !== 20)).toEqual([]);
         expect(unknownColors(frame, PLAYER_COLORS)).toEqual([]);
       }
     }

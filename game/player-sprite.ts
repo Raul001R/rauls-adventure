@@ -1,5 +1,5 @@
 import type { Direction } from "./player.ts";
-import { flipGrid, renderGrid } from "./tiles.ts";
+import { flipGrid, renderGrid, TILE } from "./tiles.ts";
 
 /** 0 is standing; 1 and 2 are alternate feet forward. */
 export type Stride = 0 | 1 | 2;
@@ -11,82 +11,88 @@ export interface PlayerSprite {
 
 export const PLAYER_COLORS: Record<string, string> = {
   k: "#2b2b2b", // outline and glasses
-  h: "#3a3036", // hair
-  H: "#5c5058", // hair highlight
-  s: "#c87848", // skin
-  S: "#a05a34", // skin shade
+  h: "#332b30", // hair
+  H: "#564a51", // hair highlight
+  s: "#d08850", // skin
+  S: "#a86038", // skin shade
   w: "#f8f8f8", // tee and lenses
   W: "#ccc8d8", // tee shade
   j: "#6890b8", // jeans
   J: "#4a6890", // jeans shade
 };
 
+// The afro is the same from every side: wide, spiky, and stopping at the ears.
 const AFRO = [
-  "....kkkkkkkk....",
-  "...khhHHhhhhk...",
-  "..khHHhhhhhhhk..",
-  ".khhHhhhhhHhhhk.",
-  ".khhhhhhhhHHhhk.",
-  ".khhhhhhhhhhhhk.",
+  "......kk...kk.......",
+  "...kk.khhk.khhkkk...",
+  "...khkhhhkkhhhhhk...",
+  ".kkkhhhhhhhhhhhhkk..",
+  ".khhhhHhhhHhhhhhhhk.",
+  "..khHhhHhhhHhhhhhk..",
+  "kkhhhHhhhhhhhHhhhhkk",
+  "khhHhhhhhhhhhhhhHhhk",
 ];
 const TORSO = [
-  "..kwwwwwwwwwwk..",
-  "..kwwwwwwwwwwk..",
-  "..kskwwwwwwksk..",
-  "..kskwwwwwwksk..",
-  "..kskWWWWWWksk..",
-  "...kkjjjjjjkk...",
+  "....kwwwwwwwwwwk....",
+  "....kwwwwwwwwwwk....",
+  "....kskwwwwwwksk....",
+  "....kskwwwwwwksk....",
+  "....kskWWWWWWksk....",
+  ".....kkjjjjjjkk.....",
 ];
 const FRONT = [
   ...AFRO,
-  ".khhsshsshsshhk.",
-  ".khkkkksskkkkhk.",
-  ".khkwwkkkkwwkhk.",
-  ".khkwkksskkwkhk.",
-  ".khkkkksskkkkhk.",
-  "..kksssSSssskk..",
-  "....kSskksSk....",
-  "...kkwwsswwkk...",
+  ".khhhhhshhshhhhhhhk.",
+  ".khhhhsssshssshhhhk.",
+  "..khhkkkksskkkkhhk..",
+  "..kkskwwkkkkwwkskk..",
+  "..kSskwkksskkwksSk..",
+  "...kkkkkksskkkkkk...",
+  "....kssssSSssssk....",
+  ".....kksskksskk.....",
+  ".....kkwwsswwkk.....",
   ...TORSO,
 ];
 const BACK = [
   ...AFRO,
-  ".khhhhhhhhhhhhk.",
-  ".khhhhhhhhhhhhk.",
-  ".khhhHHhhhhhhhk.",
-  ".khhhhhhhhhhhhk.",
-  "..khhhhhhhhhhk..",
-  "...kkhhhhhhkk...",
-  "....kksssskk....",
-  "...kkwwwwwwkk...",
+  ".khhhhhhhhhhhhhhhhk.",
+  ".khhhhHhhhhhhHhhhhk.",
+  "..khhhhhhhhhhhhhhk..",
+  "..kkhhhhhhhhhhhhkk..",
+  "..kSkhhhhhhhhhhkSk..",
+  "...kkkhhhhhhhhkkk...",
+  "......kkhhhhkk......",
+  ".......kssssk.......",
+  ".....kkwwwwwwkk.....",
   ...TORSO,
 ];
 const SIDE = [
   ...AFRO,
-  ".ksshhhhhhhhhhk.",
-  ".kkkkkkkkhhhhhk.",
-  ".kwwkssSshhhhhk.",
-  ".kwkksssshhhhhk.",
-  ".kkkkssssshhhk..",
-  "..kSssssskhhk...",
-  "...kkssSkkkk....",
-  "....kkwwwkk.....",
-  "....kwwwwwwk....",
-  "....kwwwwwwk....",
-  "....kwksskwk....",
-  "....kwksskwk....",
-  "....kWksskWk....",
-  "....kjjkkjjk....",
+  ".khshhhhhhhhhhhhhhk.",
+  ".ksssshhhhhhhhhhhhk.",
+  "..kkkkkkkkkhhhhhhk..",
+  "..kwwkkkkssShhhhhk..",
+  "..kwkkssssSshhhhk...",
+  "..kkkksssssshhhk....",
+  "...kSssssssskkk.....",
+  "....kkksssSkk.......",
+  "......kkwwwkk.......",
+  "......kwwwwwwk......",
+  "......kwwwwwwk......",
+  "......kwksskwk......",
+  "......kwksskwk......",
+  "......kWksskWk......",
+  "......kjjkkjjk......",
 ];
 
-const LEGS_STAND = ["....kjjkkjjk....", "....kjJkkJjk....", "...kwwwkkwwwk...", "...kkkk..kkkk..."];
-const LEGS_STEP = ["....kjjkkjjk....", "...kwwwkkJjk....", "...kkkk.kwwwk...", "........kkkkk..."];
-const SIDE_STAND = ["....kjjjjjjk....", "....kkjjJJkk....", "...kwwwwwwk.....", "...kkkkkkkk....."];
-const SIDE_STEP = ["....kjjjjjjk....", "...kjjjkkJJJk...", "..kwwwk..kwwwk..", "..kkkkk..kkkkk.."];
+const LEGS_STAND = ["......kjjkkjjk......", "......kjJkkJjk......", ".....kwwwkkwwwk.....", ".....kkkk..kkkk....."];
+const LEGS_STEP = ["......kjjkkjjk......", ".....kwwwkkJjk......", ".....kkkk.kwwwk.....", "..........kkkkk....."];
+const SIDE_STAND = ["......kjjjjjjk......", "......kkjjJJkk......", ".....kwwwwwwk.......", ".....kkkkkkkk......."];
+const SIDE_STEP = ["......kjjjjjjk......", ".....kjjjkkJJJk.....", "....kwwwk..kwwwk....", "....kkkkk..kkkkk...."];
 
 const left = [[...SIDE, ...SIDE_STAND], [...SIDE, ...SIDE_STEP], [...SIDE, ...SIDE_STEP]];
 
-/** One 16x24 frame per stride, for each direction. */
+/** One 20x27 frame per stride, for each direction. */
 export const FRAMES: Record<Direction, string[][]> = {
   down: [[...FRONT, ...LEGS_STAND], [...FRONT, ...LEGS_STEP], [...FRONT, ...flipGrid(LEGS_STEP)]],
   up: [[...BACK, ...LEGS_STAND], [...BACK, ...LEGS_STEP], [...BACK, ...flipGrid(LEGS_STEP)]],
@@ -94,6 +100,7 @@ export const FRAMES: Record<Direction, string[][]> = {
   right: left.map(flipGrid),
 };
 
+const TILE_CENTER = TILE / 2;
 const FEET_OFFSET = 14;
 
 export function createPlayerSprite(): PlayerSprite {
@@ -104,7 +111,7 @@ export function createPlayerSprite(): PlayerSprite {
     draw(ctx, x, y, facing, stride) {
       const image = images[facing][stride];
       const bob = stride === 0 ? 0 : 1;
-      ctx.drawImage(image, x, y + FEET_OFFSET - image.height - bob);
+      ctx.drawImage(image, x + TILE_CENTER - image.width / 2, y + FEET_OFFSET - image.height - bob);
     },
   };
 }
