@@ -42,12 +42,15 @@ export class Engine {
   private frame = 0;
   private last = 0;
   private lag = 0;
+  private prompting = false;
 
   constructor(
     private canvas: HTMLCanvasElement,
     private input: Input,
     map: GameMap,
     private onWarp: (to: Destination) => void,
+    /** Told whenever pressing A starts or stops being useful. */
+    private onPrompt: (visible: boolean) => void,
   ) {
     this.ctx = canvas.getContext("2d")!;
     this.load(map);
@@ -108,6 +111,11 @@ export class Engine {
         return true;
       },
     });
+    const prompting = this.facingInteraction() !== undefined;
+    if (prompting !== this.prompting) {
+      this.prompting = prompting;
+      this.onPrompt(prompting);
+    }
   }
 
   /** The ground never changes, so it is drawn once per map. */

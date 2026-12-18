@@ -28,6 +28,7 @@ export default function GameScreen() {
   const engine = useRef<Engine | null>(null);
   const [input] = useState(() => new Input());
   const [overlay, setOverlay] = useState<Overlay>({ kind: "fadeIn" });
+  const [prompting, setPrompting] = useState(false);
   const [place, setPlace] = useState(MAPS.bedroom.label);
 
   useEffect(() => {
@@ -42,7 +43,7 @@ export default function GameScreen() {
       }, FADE_OUT_MS);
     };
 
-    const game = new Engine(canvas.current!, input, MAPS.bedroom, warp);
+    const game = new Engine(canvas.current!, input, MAPS.bedroom, warp, setPrompting);
     engine.current = game;
     const box = container.current!;
     const observer = new ResizeObserver(() => game.resize(box.clientWidth, box.clientHeight));
@@ -80,6 +81,15 @@ export default function GameScreen() {
   return (
     <main ref={container} className="fixed inset-0 overflow-hidden bg-[#101018]">
       <canvas ref={canvas} className="pixelated block" role="img" aria-label={place} />
+      {prompting && overlay === null && (
+        <button
+          type="button"
+          onClick={() => input.pressButton("a")}
+          className="absolute bottom-6 left-1/2 z-10 -translate-x-1/2 cursor-pointer whitespace-nowrap rounded-lg border-4 border-navy bg-gold px-5 py-1 font-read text-3xl text-navy hover:bg-path"
+        >
+          Press Z or Enter
+        </button>
+      )}
       {overlay?.kind === "fadeIn" && <div key="in" className="fade-in absolute inset-0 bg-black" />}
       {overlay?.kind === "fadeOut" && <div key="out" className="fade-out absolute inset-0 bg-black" />}
       {overlay?.kind === "dialog" && (

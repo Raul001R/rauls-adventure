@@ -56,7 +56,7 @@ export function DialogBox({ pages, confirm = false, input, onDone }: Props) {
         <p className="sr-only" aria-live="polite">{text}</p>
         <p aria-hidden="true">{text.slice(0, shown)}</p>
         {asking && (
-          <div className="mt-3 flex gap-3 font-pixel text-lg">
+          <div className="mt-3 flex gap-3 text-2xl">
             <button type="button" className={choice} onClick={() => onDone(true)}>Yes (Z)</button>
             <button type="button" className={choice} onClick={() => onDone(false)}>No (X)</button>
           </div>

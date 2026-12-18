@@ -20,7 +20,11 @@ const joined = (...parts: (string | undefined)[]) => parts.filter((part) => part
 
 export const say = (...pages: string[]): Interaction => ({ pages });
 
-export const wakeUp = say("RAUL woke up.", "Today's the day to show the world what he can build.");
+export const wakeUp = say(
+  "RAUL woke up.",
+  "Today's the day to show the world what he can build.",
+  "Walk with the arrow keys or WASD. When you're next to something, press Z or Enter to look at it.",
+);
 
 export const bookshelf = isReady(profile.about) ? say(...toPages(profile.about)) : say("It's packed with books.");
 

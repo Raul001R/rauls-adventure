@@ -5,7 +5,7 @@ import { profile } from "@/content/portfolio";
 import "./globals.css";
 
 const pressStart = Press_Start_2P({ weight: "400", subsets: ["latin"], variable: "--font-press-start" });
-// For sentences and dates: in Pixelify Sans, 5 looks like S.
+// For sentences, dates and key names: in Pixelify Sans, 5 looks like S and Z looks like 2.
 const vt323 = VT323({ weight: "400", subsets: ["latin"], variable: "--font-vt323" });
 const pixelify = Pixelify_Sans({ subsets: ["latin"], variable: "--font-pixelify" });
 
