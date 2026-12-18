@@ -40,6 +40,7 @@ export const education: Education[] = [
       "Transferred via DirectConnect, Fall 2026",
       "Simulation and software intern at UCF's Institute for Simulation and Training",
       "Member of Knight Hacks and ColorStack",
+      "Coursework: Computer Science I (in C), Object-Oriented Programming, Discrete Structures, Computer Logic and Organization, Statistics",
     ],
   },
   {
@@ -47,11 +48,6 @@ export const education: Education[] = [
     degree: "A.A. Computer Science",
     dates: "Aug 2024 – May 2026",
     notes: [
-      "Computer Science I (in C)",
-      "Object-Oriented Programming",
-      "Discrete Structures",
-      "Computer Logic and Organization",
-      "Statistics",
       "Worked at the Osceola County Corrections Department while earning the degree",
     ],
   },
