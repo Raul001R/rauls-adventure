@@ -105,7 +105,7 @@ export function SectionPanel({ section, input, onClose }: Props) {
           <div
             ref={body}
             tabIndex={0}
-            className="flex-1 space-y-4 overflow-y-auto p-5 font-read text-2xl leading-snug focus:outline-none short:px-5 short:py-2 short:text-xl"
+            className="flex-1 space-y-4 overflow-y-auto wrap-anywhere p-5 font-read text-2xl leading-snug focus:outline-none short:px-5 short:py-2 short:text-xl"
           >
             {slide.text && <p>{slide.text}</p>}
             {slide.bullets && slide.bullets.length > 0 && (
