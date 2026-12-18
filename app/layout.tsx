@@ -1,0 +1,21 @@
+import type { Metadata } from "next";
+import { Pixelify_Sans, Press_Start_2P } from "next/font/google";
+import type { ReactNode } from "react";
+import { profile } from "@/content/portfolio";
+import "./globals.css";
+
+const pressStart = Press_Start_2P({ weight: "400", subsets: ["latin"], variable: "--font-press-start" });
+const pixelify = Pixelify_Sans({ subsets: ["latin"], variable: "--font-pixelify" });
+
+export const metadata: Metadata = {
+  title: `Raul's Adventure | ${profile.name}`,
+  description: `${profile.name}, ${profile.title}. ${profile.focus}.`,
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" className={`${pressStart.variable} ${pixelify.variable}`}>
+      <body>{children}</body>
+    </html>
+  );
+}

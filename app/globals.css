@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-title: var(--font-press-start);
+  --font-pixel: var(--font-pixelify);
+}
+
+@theme {
+  --color-outline: #2b2b2b;
+  --color-grass: #78c850;
+  --color-grass-dark: #58a838;
+  --color-path: #e8d8a0;
+  --color-roof-red: #e05048;
+  --color-roof-blue: #5880d0;
+  --color-wall: #f8f0e0;
+  --color-ui: #f8f8f8;
+  --color-ui-border: #404858;
+  --color-night: #1c2030;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+}
+
+/* Stepped timing keeps the motion on whole pixels. */
+@keyframes idle-bob {
+  50% { transform: translateY(6px); }
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+.idle-bob { animation: idle-bob 2.4s steps(2, jump-none) infinite; }
+.blink { animation: blink 1.2s steps(1) infinite; }
+
+/* Whole multiples of the 111x231 sprite only. */
+.trainer-sprite { width: 111px; height: 231px; }
+@media (min-width: 768px) and (min-height: 560px) {
+  .trainer-sprite { width: 222px; height: 462px; }
+}
+@media (min-width: 1280px) and (min-height: 800px) {
+  .trainer-sprite { width: 333px; height: 693px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .idle-bob, .blink { animation: none; }
+}
