@@ -1,14 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { cameraStart, pickScale } from "../game/engine.ts";
 import { Input } from "../game/input.ts";
-import { bedroom } from "../game/maps/bedroom.ts";
-import { isSolid, mapSize, triggerAt, type GameMap } from "../game/maps/types.ts";
+import { isSolid, mapSize, triggerAt } from "../game/maps/types.ts";
 import { FRAMES, PLAYER_COLORS } from "../game/player-sprite.ts";
 import { DELTAS, Player, STEP_TICKS, TURN_TICKS, type Direction } from "../game/player.ts";
 import { ART, PALETTE } from "../game/tiles.ts";
 import { toPages } from "../game/triggers.ts";
-
-const MAPS: GameMap[] = [bedroom];
+import { MAPS, WARPS, warpAt } from "../game/warps.ts";
 
 const unknownColors = (grid: string[], palette: Record<string, string>) =>
   [...new Set(grid.join(""))].filter((char) => char !== "." && !palette[char]);
@@ -35,7 +33,7 @@ describe("art", () => {
 
 describe("player", () => {
   const run = (player: Player, direction: Direction | null, ticks: number, open = true) => {
-    for (let i = 0; i < ticks; i++) player.update(direction, () => open);
+    for (let i = 0; i < ticks; i++) player.update(direction, { canEnter: () => open });
   };
 
   test("a tap in a new direction only turns", () => {
@@ -68,6 +66,13 @@ describe("player", () => {
     expect([player.x, player.moving]).toEqual([3, true]);
     run(player, "down", STEP_TICKS * 2);
     expect([player.x, player.y, player.facing]).toEqual([4, 1, "down"]);
+  });
+
+  test("a warp stops the player even while the key is held", () => {
+    const player = new Player(0, 0, "right");
+    const world = { canEnter: () => true, onArrive: (x: number) => x === 1 };
+    for (let i = 0; i < 1 + STEP_TICKS; i++) player.update("right", world);
+    expect([player.x, player.moving]).toEqual([1, false]);
   });
 
   test("a wall blocks movement", () => {
@@ -119,7 +124,7 @@ test("about text splits into one page per sentence", () => {
   expect(toPages("One. Two, 2.5 apples! Three?")).toEqual(["One.", "Two, 2.5 apples!", "Three?"]);
 });
 
-describe.each(MAPS.map((map) => [map.id, map] as const))("map %s", (_, map) => {
+describe.each(Object.values(MAPS).map((map) => [map.id, map] as const))("map %s", (_, map) => {
   const { width, height } = mapSize(map);
   const neighbours = (x: number, y: number) =>
     Object.values(DELTAS).map(([dx, dy]): [number, number] => [x + dx, y + dy]);
@@ -141,6 +146,15 @@ describe.each(MAPS.map((map) => [map.id, map] as const))("map %s", (_, map) => {
   test("the spawn is free and nobody can leave the map", () => {
     expect(isSolid(map, map.spawn.x, map.spawn.y)).toBe(false);
     for (const [x, y] of [[-1, 3], [width, 3], [3, -1], [3, height]]) expect(isSolid(map, x, y)).toBe(true);
+  });
+
+  test("every warp can be reached and lands on a free tile that is not another warp", () => {
+    expect(WARPS[map.id].length).toBeGreaterThan(0);
+    for (const { x, y, to } of WARPS[map.id]) {
+      expect(reachable.has(`${x},${y}`)).toBe(true);
+      expect(isSolid(MAPS[to.map], to.x, to.y)).toBe(false);
+      expect(warpAt(to.map, to.x, to.y)).toBeUndefined();
+    }
   });
 
   test("every interactable can be reached", () => {

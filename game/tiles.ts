@@ -1,6 +1,8 @@
 // Every piece of map art is a string grid: one character per pixel, coloured by PALETTE.
 // "." is transparent. Art can be larger than one 16x16 tile.
 
+import { TOWN_ART } from "./town-art.ts";
+
 export const TILE = 16;
 
 export const PALETTE: Record<string, string> = {
@@ -23,6 +25,14 @@ export const PALETTE: Record<string, string> = {
   t: "#78c850", // green
   e: "#58a838", // green dark
   h: "#387028", // green shadow
+  P: "#e8d8a0", // path
+  q: "#c8b070", // path dark
+  v: "#68a8f8", // water
+  G: "#788490", // dark grey
+  T: "#48a8a0", // teal
+  O: "#f09040", // orange
+  o: "#b86020", // dark orange
+  z: "#c89020", // dark gold
 };
 
 type Grid = string[];
@@ -46,6 +56,7 @@ const rugCorner = [
 ];
 
 export const ART = {
+  ...TOWN_ART,
   floor: [...plank(7), ...plank(3), ...plank(11), ...plank(1)],
   wallTop: [LINE, "s".repeat(16), ...rep("w".repeat(16), 14)],
   wallBase: [...rep("w".repeat(16), 11), "s".repeat(16), "l".repeat(16), ...rep("d".repeat(16), 2), LINE],

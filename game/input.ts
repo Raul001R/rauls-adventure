@@ -37,6 +37,12 @@ export class Input {
     this.held = this.held.filter((other) => other !== direction);
   }
 
+  /** Forgets held keys, so each has to be pressed again. */
+  releaseAll() {
+    this.held = [];
+    this.tapped = null;
+  }
+
   /** The newest handler gets every A/B press until it is removed. */
   onButton(handler: (button: Button) => void): () => void {
     this.handlers.push(handler);
@@ -69,9 +75,7 @@ export class Input {
       const direction = DIRECTIONS[event.key.toLowerCase()];
       if (direction) this.release(direction);
     };
-    const onBlur = () => {
-      this.held = [];
-    };
+    const onBlur = () => this.releaseAll();
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
     window.addEventListener("blur", onBlur);

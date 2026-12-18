@@ -12,14 +12,21 @@ export type MapObject = {
   lift?: number;
   /** How many tile rows block walking, counted up from y. 0 means it never blocks. */
   solidRows: number;
+  /** An open doorway: this tile column of the bottom row can be walked into. */
+  doorway?: number;
   trigger?: TriggerId;
 };
 
+export type MapId = "bedroom" | "town";
+
 export type GameMap = {
-  id: string;
+  id: MapId;
+  /** Describes the scene to screen readers. */
+  label: string;
   /** One character per tile, looked up in `legend`. */
   ground: string[];
-  legend: Record<string, { art: ArtName; solid: boolean }>;
+  /** `edge` is a palette colour drawn where this ground meets a different one. */
+  legend: Record<string, { art: ArtName; solid: boolean; edge?: string }>;
   /** Drawn in this order. */
   objects: MapObject[];
   spawn: { x: number; y: number; facing: Direction };
@@ -31,7 +38,8 @@ const covers = (object: MapObject, x: number, y: number) =>
   x >= object.x &&
   x < object.x + ART[object.art][0].length / TILE &&
   y <= object.y &&
-  y > object.y - object.solidRows;
+  y > object.y - object.solidRows &&
+  !(y === object.y && x === object.doorway);
 
 export function isSolid(map: GameMap, x: number, y: number): boolean {
   const ground = map.ground[y]?.[x];

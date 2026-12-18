@@ -2,8 +2,9 @@ import type { Input } from "./input.ts";
 import { isSolid, mapSize, triggerAt, type GameMap, type MapObject } from "./maps/types.ts";
 import { createPlayerSprite } from "./player-sprite.ts";
 import { Player } from "./player.ts";
-import { renderAllArt, TILE } from "./tiles.ts";
+import { PALETTE, renderAllArt, TILE } from "./tiles.ts";
 import type { TriggerId } from "./triggers.ts";
+import { warpAt, type Destination } from "./warps.ts";
 
 const TICK_MS = 1000 / 60;
 /** The scale is the largest whole number that still shows at least this much. */
@@ -24,7 +25,9 @@ export function cameraStart(view: number, map: number, focus: number): number {
 export class Engine {
   /** True while a dialog, panel or fade is up. */
   frozen = true;
-  private player: Player;
+  private player!: Player;
+  private map!: GameMap;
+  private ground!: HTMLCanvasElement;
   private art = renderAllArt();
   private sprite = createPlayerSprite();
   private ctx: CanvasRenderingContext2D;
@@ -35,11 +38,20 @@ export class Engine {
   constructor(
     private canvas: HTMLCanvasElement,
     private input: Input,
-    private map: GameMap,
+    map: GameMap,
+    private onWarp: (to: Destination) => void,
   ) {
     this.ctx = canvas.getContext("2d")!;
-    const { x, y, facing } = map.spawn;
+    this.load(map, map.spawn);
+  }
+
+  /** Switches to a map and puts the player on it. */
+  load(map: GameMap, { x, y, facing }: GameMap["spawn"]) {
+    this.map = map;
+    this.ground = this.renderGround(map);
     this.player = new Player(x, y, facing);
+    // Otherwise holding "up" through a door would walk straight back out of the next one.
+    this.input.releaseAll();
   }
 
   start() {
@@ -78,7 +90,40 @@ export class Engine {
   private tick() {
     const direction = this.input.readDirection();
     // A step already under way finishes even if the game freezes.
-    this.player.update(this.frozen ? null : direction, (x, y) => !isSolid(this.map, x, y));
+    this.player.update(this.frozen ? null : direction, {
+      canEnter: (x, y) => !isSolid(this.map, x, y),
+      onArrive: (x, y) => {
+        const to = warpAt(this.map.id, x, y);
+        if (!to) return false;
+        this.frozen = true;
+        this.onWarp(to);
+        return true;
+      },
+    });
+  }
+
+  /** The ground never changes, so it is drawn once per map. */
+  private renderGround(map: GameMap): HTMLCanvasElement {
+    const { width, height } = mapSize(map);
+    const canvas = document.createElement("canvas");
+    canvas.width = width * TILE;
+    canvas.height = height * TILE;
+    const ctx = canvas.getContext("2d")!;
+    map.ground.forEach((row, y) =>
+      [...row].forEach((char, x) => {
+        const { art, edge } = map.legend[char];
+        const [left, top] = [x * TILE, y * TILE];
+        ctx.drawImage(this.art[art], left, top);
+        if (!edge) return;
+        const differs = (dx: number, dy: number) => (map.ground[y + dy]?.[x + dx] ?? char) !== char;
+        ctx.fillStyle = PALETTE[edge];
+        if (differs(0, -1)) ctx.fillRect(left, top, TILE, 2);
+        if (differs(0, 1)) ctx.fillRect(left, top + TILE - 2, TILE, 2);
+        if (differs(-1, 0)) ctx.fillRect(left, top, 2, TILE);
+        if (differs(1, 0)) ctx.fillRect(left + TILE - 2, top, 2, TILE);
+      }),
+    );
+    return canvas;
   }
 
   private draw() {
@@ -93,9 +138,7 @@ export class Engine {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(1, 0, 0, 1, -left, -top);
 
-    map.ground.forEach((row, y) =>
-      [...row].forEach((char, x) => ctx.drawImage(this.art[map.legend[char].art], x * TILE, y * TILE)),
-    );
+    ctx.drawImage(this.ground, 0, 0);
 
     // Solid things lower on the map stand in front of the player.
     const inFront = (object: MapObject) => object.solidRows > 0 && object.y * TILE > py;

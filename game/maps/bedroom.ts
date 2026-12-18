@@ -2,6 +2,7 @@ import type { GameMap } from "./types.ts";
 
 export const bedroom: GameMap = {
   id: "bedroom",
+  label: "Raul's bedroom, seen from above",
   ground: [
     "TTTTTTTTTT",
     "BBBBBBBBBB",
@@ -26,7 +27,7 @@ export const bedroom: GameMap = {
     { art: "desk", x: 3, y: 2, solidRows: 1, trigger: "pc" },
     { art: "pc", x: 3, y: 2, lift: 11, solidRows: 0 },
     { art: "tv", x: 6, y: 2, solidRows: 1 },
-    { art: "stairsDown", x: 9, y: 2, solidRows: 1, trigger: "stairs" },
+    { art: "stairsDown", x: 9, y: 2, solidRows: 0 },
     { art: "bed", x: 0, y: 6, solidRows: 2 },
     { art: "plant", x: 9, y: 7, solidRows: 1 },
   ],

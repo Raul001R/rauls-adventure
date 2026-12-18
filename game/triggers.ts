@@ -1,7 +1,16 @@
 import { profile } from "../content/portfolio.ts";
 import { isReady, visibleLinks } from "../content/visible.ts";
 
-export type TriggerId = "pc" | "bookshelf" | "stairs";
+export type TriggerId =
+  | "pc"
+  | "bookshelf"
+  | "lockedDoor"
+  | "signLab"
+  | "signOffice"
+  | "signAcademy"
+  | "signHall"
+  | "signCenter"
+  | "signHome";
 
 export type Panel = {
   title: string;
@@ -21,6 +30,8 @@ export const WAKE_UP: Interaction = {
 /** One dialog page per sentence. */
 export const toPages = (text: string) => text.split(/(?<=[.!?])\s+/);
 
+const say = (text: string) => (): Interaction => ({ pages: [text] });
+
 export const TRIGGERS: Record<TriggerId, () => Interaction> = {
   pc: () => ({
     pages: ["Boot up the PC?"],
@@ -33,6 +44,11 @@ export const TRIGGERS: Record<TriggerId, () => Interaction> = {
     },
   }),
   bookshelf: () => ({ pages: isReady(profile.about) ? toPages(profile.about) : ["It's packed with books."] }),
-  // Phase 3 replaces this with a warp to the town.
-  stairs: () => ({ pages: ["The way to town isn't open yet."] }),
+  signLab: say("RESEARCH LAB — Projects inside"),
+  signOffice: say("WORK HQ — Experience"),
+  signAcademy: say("ACADEMY — Education"),
+  signHall: say("HALL OF BADGES — Achievements"),
+  signCenter: say("TRAINER CENTER — Contact Raul"),
+  signHome: say("RAUL'S HOUSE"),
+  lockedDoor: say("It's locked for now."),
 };
