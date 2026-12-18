@@ -9,3 +9,6 @@ next-env.d.ts
 
 # Reference screenshot only, never published
 images.jfif
+
+# Has a phone number on it, keep it off GitHub
+*resume*.pdf

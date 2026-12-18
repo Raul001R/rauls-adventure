@@ -17,7 +17,6 @@ export const profile = {
     github: "https://github.com/Raul001R",
     linkedin: "https://linkedin.com/in/raul-rodriguez-cs",
     email: "raulrodriguez161026@gmail.com",
-    resume: "TODO: add public/resume.pdf, then set this to /resume.pdf",
   },
   about:
     "I'm a computer science student at UCF. I like building software that can see and react to the real world, so I focus on computer vision, machine learning and robotics. I've built a parking space detector, a taxiway safety tool at a hackathon, and automation that saved my team about an hour a day.",

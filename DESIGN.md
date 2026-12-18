@@ -163,7 +163,6 @@ export const profile = {
     github: "https://github.com/Raul001R",
     linkedin: "https://linkedin.com/in/raul-rodriguez-cs",
     email: "TODO",
-    resume: "/resume.pdf", // TODO: add file
   },
   about: "TODO: 2-3 sentences in Raul's voice. Short plain sentences.",
 };
