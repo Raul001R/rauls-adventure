@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Engine } from "@/game/engine";
 import { Input } from "@/game/input";
-import { bedroom } from "@/game/maps/bedroom";
-import { TRIGGERS, WAKE_UP, type Interaction, type Panel } from "@/game/triggers";
-import { MAPS, type Destination } from "@/game/warps";
+import { MAPS } from "@/game/maps";
+import type { Destination } from "@/game/maps/types";
+import { wakeUp, type Interaction, type Panel } from "@/game/triggers";
 import { DialogBox } from "./DialogBox";
 import { InfoPanel } from "./InfoPanel";
 import { SkipButton } from "./SkipButton";
@@ -28,31 +28,31 @@ export default function GameScreen() {
   const engine = useRef<Engine | null>(null);
   const [input] = useState(() => new Input());
   const [overlay, setOverlay] = useState<Overlay>({ kind: "fadeIn" });
-  const [place, setPlace] = useState(bedroom.label);
+  const [place, setPlace] = useState(MAPS.bedroom.label);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     const warp = (to: Destination) => {
       setOverlay({ kind: "fadeOut" });
       timer = setTimeout(() => {
-        game.load(MAPS[to.map], to);
+        game.load(MAPS[to.map], to.at);
         setPlace(MAPS[to.map].label);
         setOverlay({ kind: "fadeIn" });
         timer = setTimeout(() => setOverlay(null), FADE_IN_MS);
       }, FADE_OUT_MS);
     };
 
-    const game = new Engine(canvas.current!, input, bedroom, warp);
+    const game = new Engine(canvas.current!, input, MAPS.bedroom, warp);
     engine.current = game;
     const box = container.current!;
     const observer = new ResizeObserver(() => game.resize(box.clientWidth, box.clientHeight));
     observer.observe(box);
     const detach = input.attach();
     const removeHandler = input.onButton((button) => {
-      const trigger = button === "a" ? game.facingTrigger() : undefined;
-      if (trigger) setOverlay({ kind: "dialog", interaction: TRIGGERS[trigger]() });
+      const interaction = button === "a" ? game.facingInteraction() : undefined;
+      if (interaction) setOverlay({ kind: "dialog", interaction });
     });
-    timer = setTimeout(() => setOverlay({ kind: "dialog", interaction: WAKE_UP }), FADE_IN_MS);
+    timer = setTimeout(() => setOverlay({ kind: "dialog", interaction: wakeUp }), FADE_IN_MS);
     game.start();
     return () => {
       clearTimeout(timer);

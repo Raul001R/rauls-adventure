@@ -1,6 +1,6 @@
 import type { ArtName } from "../tiles.ts";
-import type { TriggerId } from "../triggers.ts";
-import type { GameMap, MapObject } from "./types.ts";
+import { say } from "../triggers.ts";
+import type { GameMap, MapId, MapObject } from "./types.ts";
 
 const tree = (x: number, y: number): MapObject => ({ art: "tree", x, y, solidRows: 2 });
 const fence = (x: number, y: number): MapObject => ({ art: "fence", x, y, solidRows: 1 });
@@ -38,17 +38,27 @@ const border = [
   ...Array.from({ length: 15 }, (_, i) => tree(i * 2, 23)),
 ];
 
-/** A building whose door is in the middle of its bottom row, with a sign two tiles to the right. */
-function place(art: ArtName, left: number, bottom: number, cols: number, rows: number, sign: TriggerId): MapObject[] {
-  const door = left + (cols - 1) / 2;
+export type Building = Exclude<MapId, "bedroom" | "town">;
+
+/** The tile each front door is on. */
+export const DOORS = {
+  lab: { x: 6, y: 7 },
+  office: { x: 14, y: 7 },
+  academy: { x: 22, y: 7 },
+  hall: { x: 5, y: 17 },
+  home: { x: 14, y: 17 },
+  center: { x: 22, y: 17 },
+} satisfies Record<Building | "home", { x: number; y: number }>;
+
+/** A building centred on its front door, with a sign two tiles to the right. */
+function place(id: keyof typeof DOORS, cols: number, rows: number, sign: string): MapObject[] {
+  const { x, y } = DOORS[id];
+  const art: ArtName = id;
   return [
-    { art, x: left, y: bottom, solidRows: rows, doorway: door },
-    { art: "sign", x: door + 2, y: bottom + 1, solidRows: 1, trigger: sign },
+    { art, x: x - (cols - 1) / 2, y, solidRows: rows, doorway: x },
+    { art: "sign", x: x + 2, y: y + 1, solidRows: 1, interaction: say(sign) },
   ];
 }
-
-// Phase 4 opens these doors by replacing them with warps.
-const locked = (x: number, y: number): MapObject => ({ art: "doorStep", x, y, solidRows: 1, trigger: "lockedDoor" });
 
 export const town: GameMap = {
   id: "town",
@@ -65,19 +75,22 @@ export const town: GameMap = {
     ...border,
     tree(10, 5),
     tree(17, 5),
-    ...place("lab", 3, 7, 7, 5, "signLab"),
-    ...place("office", 12, 7, 5, 6, "signOffice"),
-    ...place("academy", 19, 7, 7, 4, "signAcademy"),
+    ...place("lab", 7, 5, "RESEARCH LAB — Projects inside"),
+    ...place("office", 5, 6, "WORK HQ — Experience"),
+    ...place("academy", 7, 4, "ACADEMY — Education"),
     tree(25, 14),
-    ...place("hall", 3, 17, 5, 5, "signHall"),
-    ...place("home", 12, 17, 5, 4, "signHome"),
-    ...place("center", 20, 17, 5, 4, "signCenter"),
-    locked(6, 7),
-    locked(14, 7),
-    locked(22, 7),
-    locked(5, 17),
-    locked(22, 17),
+    ...place("hall", 5, 5, "HALL OF BADGES — Achievements"),
+    ...place("home", 5, 4, "RAUL'S HOUSE"),
+    ...place("center", 5, 4, "TRAINER CENTER — Contact Raul"),
     ...[3, 4, 5, 6, 7, 8, 19, 20, 21, 22, 23, 24, 25, 26].map((x) => fence(x, 21)),
+  ],
+  warps: [
+    { ...DOORS.lab, to: { map: "lab" } },
+    { ...DOORS.office, to: { map: "office" } },
+    { ...DOORS.academy, to: { map: "academy" } },
+    { ...DOORS.hall, to: { map: "hall" } },
+    { ...DOORS.center, to: { map: "center" } },
+    { ...DOORS.home, to: { map: "bedroom", at: { x: 9, y: 3, facing: "down" } } },
   ],
   spawn: { x: 14, y: 18, facing: "down" },
 };

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { Pixelify_Sans, Press_Start_2P } from "next/font/google";
+import { Pixelify_Sans, Press_Start_2P, VT323 } from "next/font/google";
 import type { ReactNode } from "react";
 import { profile } from "@/content/portfolio";
 import "./globals.css";
 
 const pressStart = Press_Start_2P({ weight: "400", subsets: ["latin"], variable: "--font-press-start" });
+// For sentences and dates: in Pixelify Sans, 5 looks like S.
+const vt323 = VT323({ weight: "400", subsets: ["latin"], variable: "--font-vt323" });
 const pixelify = Pixelify_Sans({ subsets: ["latin"], variable: "--font-pixelify" });
 
 export const metadata: Metadata = {
@@ -14,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${pressStart.variable} ${pixelify.variable}`}>
+    <html lang="en" className={`${pressStart.variable} ${pixelify.variable} ${vt323.variable}`}>
       <body>{children}</body>
     </html>
   );

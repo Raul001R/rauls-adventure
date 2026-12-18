@@ -1,6 +1,6 @@
 import type { Direction } from "../player.ts";
 import { ART, TILE, type ArtName } from "../tiles.ts";
-import type { TriggerId } from "../triggers.ts";
+import type { Interaction } from "../triggers.ts";
 
 export type MapObject = {
   art: ArtName;
@@ -14,10 +14,16 @@ export type MapObject = {
   solidRows: number;
   /** An open doorway: this tile column of the bottom row can be walked into. */
   doorway?: number;
-  trigger?: TriggerId;
+  /** What happens when the player faces it and presses A. */
+  interaction?: Interaction;
 };
 
-export type MapId = "bedroom" | "town";
+export type MapId = "bedroom" | "town" | "lab" | "office" | "academy" | "hall" | "center";
+
+export type Spot = { x: number; y: number; facing: Direction };
+
+/** Where a warp leads: the map's spawn, unless `at` says otherwise. */
+export type Destination = { map: MapId; at?: Spot };
 
 export type GameMap = {
   id: MapId;
@@ -29,7 +35,9 @@ export type GameMap = {
   legend: Record<string, { art: ArtName; solid: boolean; edge?: string }>;
   /** Drawn in this order. */
   objects: MapObject[];
-  spawn: { x: number; y: number; facing: Direction };
+  /** Stepping on one of these tiles moves the player to another map. */
+  warps: { x: number; y: number; to: Destination }[];
+  spawn: Spot;
 };
 
 export const mapSize = (map: GameMap) => ({ width: map.ground[0].length, height: map.ground.length });
@@ -47,6 +55,9 @@ export function isSolid(map: GameMap, x: number, y: number): boolean {
   return map.objects.some((object) => covers(object, x, y));
 }
 
-export function triggerAt(map: GameMap, x: number, y: number): TriggerId | undefined {
-  return map.objects.find((object) => object.trigger && covers(object, x, y))?.trigger;
-}
+/** The object on this tile that does something when the player presses A. */
+export const interactiveAt = (map: GameMap, x: number, y: number): MapObject | undefined =>
+  map.objects.find((object) => object.interaction && covers(object, x, y));
+
+export const warpAt = (map: GameMap, x: number, y: number): Destination | undefined =>
+  map.warps.find((warp) => warp.x === x && warp.y === y)?.to;

@@ -1,10 +1,18 @@
 import type { Input } from "./input.ts";
-import { isSolid, mapSize, triggerAt, type GameMap, type MapObject } from "./maps/types.ts";
+import {
+  interactiveAt,
+  isSolid,
+  mapSize,
+  warpAt,
+  type Destination,
+  type GameMap,
+  type MapObject,
+  type Spot,
+} from "./maps/types.ts";
 import { createPlayerSprite } from "./player-sprite.ts";
 import { Player } from "./player.ts";
 import { PALETTE, renderAllArt, TILE } from "./tiles.ts";
-import type { TriggerId } from "./triggers.ts";
-import { warpAt, type Destination } from "./warps.ts";
+import type { Interaction } from "./triggers.ts";
 
 const TICK_MS = 1000 / 60;
 /** The scale is the largest whole number that still shows at least this much. */
@@ -42,11 +50,11 @@ export class Engine {
     private onWarp: (to: Destination) => void,
   ) {
     this.ctx = canvas.getContext("2d")!;
-    this.load(map, map.spawn);
+    this.load(map);
   }
 
   /** Switches to a map and puts the player on it. */
-  load(map: GameMap, { x, y, facing }: GameMap["spawn"]) {
+  load(map: GameMap, { x, y, facing }: Spot = map.spawn) {
     this.map = map;
     this.ground = this.renderGround(map);
     this.player = new Player(x, y, facing);
@@ -81,10 +89,10 @@ export class Engine {
     this.draw();
   }
 
-  /** The trigger on the tile the player faces, if there is one. */
-  facingTrigger(): TriggerId | undefined {
+  /** What pressing A does right now, if anything. */
+  facingInteraction(): Interaction | undefined {
     if (this.frozen || this.player.moving) return undefined;
-    return triggerAt(this.map, ...this.player.ahead);
+    return interactiveAt(this.map, ...this.player.ahead)?.interaction;
   }
 
   private tick() {
@@ -93,7 +101,7 @@ export class Engine {
     this.player.update(this.frozen ? null : direction, {
       canEnter: (x, y) => !isSolid(this.map, x, y),
       onArrive: (x, y) => {
-        const to = warpAt(this.map.id, x, y);
+        const to = warpAt(this.map, x, y);
         if (!to) return false;
         this.frozen = true;
         this.onWarp(to);

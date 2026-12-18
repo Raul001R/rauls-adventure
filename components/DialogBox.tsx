@@ -50,13 +50,13 @@ export function DialogBox({ pages, confirm = false, input, onDone }: Props) {
     <div className="absolute inset-x-0 bottom-0 z-20 p-3 sm:p-6">
       <div
         onClick={asking ? undefined : () => advance(true)}
-        className="relative mx-auto min-h-28 max-w-3xl cursor-pointer rounded-xl border-4 border-ui-border bg-ui p-4 pr-10 font-pixel text-xl leading-relaxed text-outline shadow-[inset_0_0_0_3px_#a8b0b8] sm:min-h-32 sm:p-6 sm:pr-12 sm:text-2xl"
+        className="relative mx-auto min-h-28 max-w-3xl cursor-pointer rounded-xl border-4 border-ui-border bg-ui p-4 pr-10 font-read text-2xl leading-snug text-outline shadow-[inset_0_0_0_3px_#a8b0b8] sm:min-h-32 sm:p-6 sm:pr-12 sm:text-3xl sm:leading-snug"
       >
         {/* Screen readers get the whole line at once, not letter by letter. */}
         <p className="sr-only" aria-live="polite">{text}</p>
         <p aria-hidden="true">{text.slice(0, shown)}</p>
         {asking && (
-          <div className="mt-3 flex gap-3 text-lg">
+          <div className="mt-3 flex gap-3 font-pixel text-lg">
             <button type="button" className={choice} onClick={() => onDone(true)}>Yes (Z)</button>
             <button type="button" className={choice} onClick={() => onDone(false)}>No (X)</button>
           </div>

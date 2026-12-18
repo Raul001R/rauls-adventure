@@ -3,6 +3,7 @@
 @theme inline {
   --font-title: var(--font-press-start);
   --font-pixel: var(--font-pixelify);
+  --font-read: var(--font-vt323);
 }
 
 @theme {
